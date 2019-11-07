@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        5%{?extraversion:.%{extraversion}}%{?dist}
+Release:        6%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -29,6 +29,10 @@ Patch4:         dnsmasq-2.80-dnssec.patch
 Patch5:         dnsmasq-2.79-rh1602477.patch
 # Few changes not yet in upstream
 Patch6:         dnsmasq-2.79-rh1602477-2.patch
+# commit 60ac10d8d86e6f95ab0f06abe6c42596adcedcb8
+Patch7:         dnsmasq-2.76-rh1752569.patch
+# Report failure when no release would be sent
+Patch8:         dnsmasq-2.79-rh1749092-fail.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -68,7 +72,8 @@ server's leases.
 %patch4 -p1 -b .dnssec
 %patch5 -p1 -b .rh1602477
 %patch6 -p1 -b .rh1602477-2
-
+%patch7 -p1 -b .rh1752569
+%patch8 -p1 -b .rh1752569
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -169,6 +174,9 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Mon Sep 30 2019 Petr Menšík <pemensik@redhat.com> - 2.79-6
+- Send dhcp_release even for addresses not on local network (#1749092)
+
 * Thu Jul 18 2019 Petr Menšík <pemensik@redhat.com> - 2.79-5
 - Fix Coverity detected issues (#1602477)
 
