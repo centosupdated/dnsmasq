@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        4%{?extraversion:.%{extraversion}}%{?dist}
+Release:        9%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -26,6 +26,19 @@ Source2:        dnsmasq-systemd-sysusers.conf
 Patch1:         dnsmasq-2.77-underflow.patch
 Patch3:         dnsmasq-2.78-fips.patch
 Patch4:         dnsmasq-2.80-dnssec.patch
+Patch5:         dnsmasq-2.79-rh1602477.patch
+# Few changes not yet in upstream
+Patch6:         dnsmasq-2.79-rh1602477-2.patch
+# commit 60ac10d8d86e6f95ab0f06abe6c42596adcedcb8
+Patch7:         dnsmasq-2.76-rh1752569.patch
+# Report failure when no release would be sent
+Patch8:         dnsmasq-2.79-rh1749092-fail.patch
+Patch9:         dnsmasq-2.76-rh1728698-1.patch
+Patch10:        dnsmasq-2.79-rh1728698-2.patch
+Patch11:        dnsmasq-2.76-rh1728698-3.patch
+Patch12:        dnsmasq-2.79-rh1728698-4.patch
+Patch13:        dnsmasq-2.79-rh1746411.patch
+Patch14:        dnsmasq-2.79-rh1700916.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -63,6 +76,16 @@ server's leases.
 %patch1 -p1 -b .underflow
 %patch3 -p1 -b .fips
 %patch4 -p1 -b .dnssec
+%patch5 -p1 -b .rh1602477
+%patch6 -p1 -b .rh1602477-2
+%patch7 -p1 -b .rh1752569
+%patch8 -p1 -b .rh1752569
+%patch9 -p1 -b .rh1728698-1
+%patch10 -p1 -b .rh1728698-2
+%patch11 -p1 -b .rh1728698-3
+%patch12 -p1 -b .rh1728698-4
+%patch13 -p1 -b .rh1746411
+%patch14 -p1 -b .rh1700916
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -163,6 +186,21 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Tue Dec 10 2019 Tomas Korbar <tkorbar@redhat.com> - 2.79-9
+- Fix replies to non-recursive queries (#1700916)
+
+* Mon Dec 09 2019 Tomas Korbar <tkorbar@redhat.com> - 2.79-8
+- Fix dhcp_lease_time (#1746411)
+
+* Mon Dec 09 2019 Tomas Korbar <tkorbar@redhat.com> - 2.79-7
+- Fix TCP queries after interface recreation (#1728698)
+
+* Mon Sep 30 2019 Petr Menšík <pemensik@redhat.com> - 2.79-6
+- Send dhcp_release even for addresses not on local network (#1749092)
+
+* Thu Jul 18 2019 Petr Menšík <pemensik@redhat.com> - 2.79-5
+- Fix Coverity detected issues (#1602477)
+
 * Thu Jul 26 2018 Zbigniew Jędrzejewski-Szmek <zbyszek@in.waw.pl> - 2.79-4
 - Fix %%pre scriptlet (#1548050)
 
