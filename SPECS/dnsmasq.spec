@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        6%{?extraversion:.%{extraversion}}%{?dist}
+Release:        11%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -33,6 +33,23 @@ Patch6:         dnsmasq-2.79-rh1602477-2.patch
 Patch7:         dnsmasq-2.76-rh1752569.patch
 # Report failure when no release would be sent
 Patch8:         dnsmasq-2.79-rh1749092-fail.patch
+Patch9:         dnsmasq-2.76-rh1728698-1.patch
+Patch10:        dnsmasq-2.79-rh1728698-2.patch
+Patch11:        dnsmasq-2.76-rh1728698-3.patch
+Patch12:        dnsmasq-2.79-rh1728698-4.patch
+Patch13:        dnsmasq-2.79-rh1746411.patch
+Patch14:        dnsmasq-2.79-rh1700916.patch
+Patch15:        dnsmasq-2.80-rh1795370.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1779187
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=97f876b64c22b2b18412e2e3d8506ee33e42db7c
+Patch16:        dnsmasq-2.80-unaligned-addresses-in-DHCPv6-packet.patch
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=f064188032a829efdcf3988b24ac795ff52785ec
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=137286e9baecf6a3ba97722ef1b49c851b531810
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=79aba0f10ad0157fb4f48afbbcb03f094caff97a
+Patch17:        dnsmasq-2.81-prefix-ranges-or-list-of-ipv6-addresses.patch
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=52ec7836139e7a11374971905e5ac0d2d02e32c0
+Patch18:        dnsmasq-2.81-tag-filtering-of-dhcp-host-directives.patch
+Patch19:        dnsmasq-2.81-correct-range-check-of-dhcp-host-prefix.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -74,6 +91,17 @@ server's leases.
 %patch6 -p1 -b .rh1602477-2
 %patch7 -p1 -b .rh1752569
 %patch8 -p1 -b .rh1752569
+%patch9 -p1 -b .rh1728698-1
+%patch10 -p1 -b .rh1728698-2
+%patch11 -p1 -b .rh1728698-3
+%patch12 -p1 -b .rh1728698-4
+%patch13 -p1 -b .rh1746411
+%patch14 -p1 -b .rh1700916
+%patch15 -p1 -b .rh1795370
+%patch16 -p1 -b .rh1779187-1
+%patch17 -p1 -b .rh1779187-2
+%patch18 -p1 -b .rh1779187-3
+%patch19 -p1 -b .rh1779187-4
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -174,6 +202,21 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Mon Mar 02 2020 Petr Menšík <pemensik@redhat.com> - 2.79-11
+- Support multiple static leases for single mac on IPv6 (#1779187)
+
+* Mon Feb 17 2020 Tomas Korbar <tkorbar@redhat.com> - 2.79-10
+- Fix memory leak in helper.c (#1795370)
+
+* Tue Dec 10 2019 Tomas Korbar <tkorbar@redhat.com> - 2.79-9
+- Fix replies to non-recursive queries (#1700916)
+
+* Mon Dec 09 2019 Tomas Korbar <tkorbar@redhat.com> - 2.79-8
+- Fix dhcp_lease_time (#1746411)
+
+* Mon Dec 09 2019 Tomas Korbar <tkorbar@redhat.com> - 2.79-7
+- Fix TCP queries after interface recreation (#1728698)
+
 * Mon Sep 30 2019 Petr Menšík <pemensik@redhat.com> - 2.79-6
 - Send dhcp_release even for addresses not on local network (#1749092)
 
