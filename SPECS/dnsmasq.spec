@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        11%{?extraversion:.%{extraversion}}%{?dist}
+Release:        12%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -50,6 +50,7 @@ Patch17:        dnsmasq-2.81-prefix-ranges-or-list-of-ipv6-addresses.patch
 # http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=52ec7836139e7a11374971905e5ac0d2d02e32c0
 Patch18:        dnsmasq-2.81-tag-filtering-of-dhcp-host-directives.patch
 Patch19:        dnsmasq-2.81-correct-range-check-of-dhcp-host-prefix.patch
+Patch20:        dnsmasq-2.81-optimize-fds-close.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -102,6 +103,7 @@ server's leases.
 %patch17 -p1 -b .rh1779187-2
 %patch18 -p1 -b .rh1779187-3
 %patch19 -p1 -b .rh1779187-4
+%patch20 -p1 -b .rh1816613
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -202,6 +204,9 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Mon Mar 30 2020 Tomas Korbar <tkorbar@redhat.com> - 2.79-12
+- Minimize count of close syscalls on startup (#1816613)
+
 * Mon Mar 02 2020 Petr Menšík <pemensik@redhat.com> - 2.79-11
 - Support multiple static leases for single mac on IPv6 (#1779187)
 
