@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        13%{?extraversion:.%{extraversion}}%{?dist}
+Release:        14%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -171,11 +171,10 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 
 %pre
 #precreate users so that rpm can install files owned by that user
-%sysusers_create_inline %(cat %{SOURCE2})
+%sysusers_create_package %{name} %{SOURCE2}
 
 %post
 #https://fedoraproject.org/wiki/Changes/SystemdSysusers
-%sysusers_create
 %systemd_post dnsmasq.service
 
 %preun
@@ -206,6 +205,9 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Wed Aug 26 2020 Tomas Korbar <tkorbar@redhat.com> - 2.79-14
+- Honor sysusers.d during installation (#1819684)
+
 * Tue May 05 2020 Petr Menšík <pemensik@redhat.com> - 2.79-13
 - Fix mixed address family reservations on DHCP (#1829448)
 
