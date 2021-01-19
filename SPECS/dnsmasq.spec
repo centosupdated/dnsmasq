@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.76
-Release:        16%{?extraversion}%{?dist}
+Release:        16%{?extraversion}%{?dist}.1
 Summary:        A lightweight DHCP/caching DNS server
 
 Group:          System Environment/Daemons
@@ -78,12 +78,18 @@ Patch32:	dnsmasq-2.76-rh1815080.patch
 Patch33:	dnsmasq-2.76-rh1755610.patch
 # http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=ef3d137a646fa8309e1ff5184e3e145eef40cc4d
 Patch34:	dnsmasq-2.79-fix-infitite-strict-mode-retries.patch
+Patch35:        dnsmasq-2.79-CVE-2020-25684.patch
+Patch36:        dnsmasq-2.79-CVE-2020-25685.patch
+Patch37:        dnsmasq-2.79-CVE-2020-25686.patch
+# Link hash function from nettle, avoid local implementation
+Patch38:        dnsmasq-2.76-nettlehash.patch
 
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 BuildRequires:  dbus-devel
 BuildRequires:  pkgconfig
 BuildRequires:  libidn-devel
+BuildRequires:  nettle-devel
 
 BuildRequires:  systemd
 Requires(post): systemd systemd-sysv chkconfig
@@ -147,6 +153,10 @@ query/remove a DHCP server's leases.
 %patch32 -p1 -b .rh1815080
 %patch33 -p1 -b .rh1755610
 %patch34 -p1 -b .rh1755610-strict-mode
+%patch35 -p1 -b .CVE-2020-25684
+%patch36 -p1 -b .CVE-2020-25685
+%patch37 -p1 -b .CVE-2020-25686
+%patch38 -p1 -b .nettlehash
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -158,6 +168,9 @@ sed -i 's|/\* #define HAVE_DBUS \*/|#define HAVE_DBUS|g' src/config.h
 
 #enable IDN support
 sed -i 's|/\* #define HAVE_IDN \*/|#define HAVE_IDN|g' src/config.h
+
+#enable sha256 from nettle
+sed -i 's|/\* #define HAVE_NETTLEHASH \*/|#define HAVE_NETTLEHASH|g' src/config.h
 
 #enable /etc/dnsmasq.d fix bz 526703, ignore RPM backup files
 cat << EOF >> dnsmasq.conf.example
@@ -233,6 +246,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Fri Nov 27 2020 Petr Menšík <pemensik@redhat.com> - 2.76-16.1
+- Accept responses only on correct sockets (CVE-2020-25684)
+- Use strong verification on queries (CVE-2020-25685)
+- Handle multiple identical DNS queries better (CVE-2020-25686)
+- Link against nettle for sha256 hash implementation
+
 * Thu Jul 02 2020 Petr Menšík <pemensik@redhat.com> - 2.76-16
 - Fix strict-mode retries on REFUSED (#1755610)
 
