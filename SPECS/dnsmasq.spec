@@ -10,10 +10,11 @@
 %endif
 
 %define _hardened_build 1
+%define __systemd_someargs_0(:) %{nil}
 
 Name:           dnsmasq
 Version:        2.79
-Release:        13%{?extraversion:.%{extraversion}}%{?dist}
+Release:        13%{?extraversion:.%{extraversion}}%{?dist}.1
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -52,6 +53,11 @@ Patch18:        dnsmasq-2.81-tag-filtering-of-dhcp-host-directives.patch
 Patch19:        dnsmasq-2.81-correct-range-check-of-dhcp-host-prefix.patch
 Patch20:        dnsmasq-2.81-optimize-fds-close.patch
 Patch21:        dnsmasq-2.81-rh1829448.patch
+Patch22:        dnsmasq-2.79-CVE-2020-25681.patch
+Patch23:        dnsmasq-2.79-CVE-2020-25684.patch
+Patch24:        dnsmasq-2.79-CVE-2020-25685.patch
+Patch25:        dnsmasq-2.79-CVE-2020-25686.patch
+Patch26:        dnsmasq-2.79-CVE-2020-25686-2.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -106,6 +112,11 @@ server's leases.
 %patch19 -p1 -b .rh1779187-4
 %patch20 -p1 -b .rh1816613
 %patch21 -p1 -b .rh1829448
+%patch22 -p1 -b .CVE-2020-25681
+%patch23 -p1 -b .CVE-2020-25684
+%patch24 -p1 -b .CVE-2020-25685
+%patch25 -p1 -b .CVE-2020-25686
+%patch26 -p1 -b .CVE-2020-25686-2
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -206,6 +217,11 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Wed Dec 16 2020 Petr Menšík <pemensik@redhat.com> - 2.79-13.1
+- Fix various issues in dnssec validation (CVE-2020-25681)
+- Accept responses only on correct sockets (CVE-2020-25684)
+- Use strong verification on queries (CVE-2020-25685)
+
 * Tue May 05 2020 Petr Menšík <pemensik@redhat.com> - 2.79-13
 - Fix mixed address family reservations on DHCP (#1829448)
 
