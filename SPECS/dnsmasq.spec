@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.76
-Release:        16%{?extraversion}%{?dist}.1
+Release:        17%{?extraversion}%{?dist}.1
 Summary:        A lightweight DHCP/caching DNS server
 
 Group:          System Environment/Daemons
@@ -83,6 +83,10 @@ Patch36:        dnsmasq-2.79-CVE-2020-25685.patch
 Patch37:        dnsmasq-2.79-CVE-2020-25686.patch
 # Link hash function from nettle, avoid local implementation
 Patch38:        dnsmasq-2.76-nettlehash.patch
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=1d07667ac77c55b9de56b1b2c385167e0e0ec27a
+Patch39:        dnsmasq-2.77-netlink-loop.patch
+Patch40:        dnsmasq-2.81-netlink-table.patch
+Patch41:        dnsmasq-2.84-bind-dynamic-netlink.patch
 
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -157,6 +161,9 @@ query/remove a DHCP server's leases.
 %patch36 -p1 -b .CVE-2020-25685
 %patch37 -p1 -b .CVE-2020-25686
 %patch38 -p1 -b .nettlehash
+%patch39 -p1 -b .rh1887649-seq
+%patch40 -p1 -b .rh1887649-table
+%patch41 -p1 -b .rh1887649
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -246,6 +253,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Thu Feb 11 2021 Petr Menšík <pemensik@redhat.com> - 2.76-17.1
+- Fix occasional failures in netlink on many interfaces (#1887649)
+
 * Fri Nov 27 2020 Petr Menšík <pemensik@redhat.com> - 2.76-16.1
 - Accept responses only on correct sockets (CVE-2020-25684)
 - Use strong verification on queries (CVE-2020-25685)
