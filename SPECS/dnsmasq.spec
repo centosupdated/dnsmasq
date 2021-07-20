@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.76
-Release:        17%{?extraversion}%{?dist}.1
+Release:        17%{?extraversion}%{?dist}.3
 Summary:        A lightweight DHCP/caching DNS server
 
 Group:          System Environment/Daemons
@@ -87,6 +87,13 @@ Patch38:        dnsmasq-2.76-nettlehash.patch
 Patch39:        dnsmasq-2.77-netlink-loop.patch
 Patch40:        dnsmasq-2.81-netlink-table.patch
 Patch41:        dnsmasq-2.84-bind-dynamic-netlink.patch
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=305cb79c5754d5554729b18a2c06fe7ce699687a
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=141a26f979b4bc959d8e866a295e24f8cf456920
+Patch42:        dnsmasq-2.84-forward-mixed-af.patch
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=3f535da79e7a42104543ef5c7b5fa2bed819a78b
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=04490bf622ac84891aad6f2dd2edf83725decdee
+Patch43:        dnsmasq-2.84-forward-retries.patch
+Patch44:        dnsmasq-2.76-forward-sfd.patch
 
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -164,6 +171,9 @@ query/remove a DHCP server's leases.
 %patch39 -p1 -b .rh1887649-seq
 %patch40 -p1 -b .rh1887649-table
 %patch41 -p1 -b .rh1887649
+%patch42 -p1 -b .rh1923913
+%patch43 -p1 -b .rh1923913
+%patch44 -p1 -b .rh1923913-sfd
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -253,6 +263,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Fri Mar 05 2021 Petr Menšík <pemensik@redhat.com> - 2.76-17.3
+- Accept replies from bound sockets again (#1923913)
+
+* Mon Mar 01 2021 Petr Menšík <pemensik@redhat.com> - 2.76-17.2
+- Correct two regressions introduced by CVE fixes (#1923913)
+
 * Thu Feb 11 2021 Petr Menšík <pemensik@redhat.com> - 2.76-17.1
 - Fix occasional failures in netlink on many interfaces (#1887649)
 
