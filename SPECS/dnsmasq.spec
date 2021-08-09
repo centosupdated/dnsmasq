@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        18%{?extraversion:.%{extraversion}}%{?dist}
+Release:        19%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -65,6 +65,8 @@ Patch28:        dnsmasq-2.81-netlink-table.patch
 Patch29:        dnsmasq-2.84-bind-dynamic-netlink.patch
 # http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=74d4fcd756a85bc1823232ea74334f7ccfb9d5d2
 Patch30:        dnsmasq-2.85-CVE-2021-3448.patch
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=03212e533b1e07aba30d2f4112009dc3af867ea5
+Patch31:        dnsmasq-2.80-man-nameing.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -128,6 +130,7 @@ server's leases.
 %patch28 -p1 -b .rh1887649-table
 %patch29 -p1 -b .rh1887649
 %patch30 -p1 -b .CVE-2021-3448
+%patch31 -p1 -b .rh1947039
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -227,6 +230,9 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Tue Jun 29 2021 Petr Menšík <pemensik@redhat.com> - 2.79-19
+- Correct typo in man page (#1947039)
+
 * Thu Mar 18 2021 Petr Menšík <pemensik@redhat.com> - 2.79-18
 - Properly randomize outgoing ports also with bound interface (CVE-2021-3448)
 
