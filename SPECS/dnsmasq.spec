@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        20%{?extraversion:.%{extraversion}}%{?dist}
+Release:        21%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -69,6 +69,10 @@ Patch30:        dnsmasq-2.85-CVE-2021-3448.patch
 Patch31:        dnsmasq-2.80-man-nameing.patch
 Patch32:        dnsmasq-2.79-alternative-lease.patch
 Patch33:        dnsmasq-2.86-dhcpv6-client-arch.patch
+# Downstream only patch; https://bugzilla.redhat.com/show_bug.cgi?id=1919894
+# Similar functionality is implemented since 2.86 in upstream, but introduced
+# several regressions. This implements just limited change in different way.
+Patch34:        dnsmasq-2.79-server-domain-rh1919894.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -135,6 +139,7 @@ server's leases.
 %patch31 -p1 -b .rh1947039
 %patch32 -p1 -b .rh1998448
 %patch33 -p1 -b .dhcpv6-client-arch
+%patch34 -p1 -b .rh1919894
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -234,6 +239,9 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Thu Jan 27 2022 Petr Menšík <pemensik@redhat.com> - 2.79-21
+- Send queries only to best domain-specific server (#1919894)
+
 * Mon Sep 20 2021 Petr Menšík <pemensik@redhat.com> - 2.79-20
 - Offer alternate DHCPv6 address if requested is already leased (#1998448)
 
