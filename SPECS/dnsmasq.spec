@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        21%{?extraversion:.%{extraversion}}%{?dist}
+Release:        23%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -73,6 +73,11 @@ Patch33:        dnsmasq-2.86-dhcpv6-client-arch.patch
 # Similar functionality is implemented since 2.86 in upstream, but introduced
 # several regressions. This implements just limited change in different way.
 Patch34:        dnsmasq-2.79-server-domain-rh1919894.patch
+Patch35:        dnsmasq-2.87-CVE-2022-0934.patch
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=dded78b2338147daf69064d6d48c16b12744e441
+Patch36:        dnsmasq-2.81-option6-ntp-server-suboption.patch
+# https://thekelleys.org.uk/gitweb/?p=dnsmasq.git;h=3052ce208acf602f0163166dcefb7330d537cedb
+Patch37:        dnsmasq-2.81-linux-SIOCGSTAMP.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -140,6 +145,9 @@ server's leases.
 %patch32 -p1 -b .rh1998448
 %patch33 -p1 -b .dhcpv6-client-arch
 %patch34 -p1 -b .rh1919894
+%patch35 -p1 -b .CVE-2022-0934
+%patch36 -p1 -b .rh2049691
+%patch37 -p1 -b .SIOCGSTAMP
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -239,6 +247,12 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Thu May 12 2022 Petr Menšík <pemensik@redhat.com> - 2.79-23
+- Add IPv6 ntp-server suboptions support (#2049691)
+
+* Fri Mar 25 2022 Petr Menšík <pemensik@redhat.com> - 2.79-22
+- Prevent use after free in dhcp6_no_relay (CVE-2022-0934)
+
 * Thu Jan 27 2022 Petr Menšík <pemensik@redhat.com> - 2.79-21
 - Send queries only to best domain-specific server (#1919894)
 
