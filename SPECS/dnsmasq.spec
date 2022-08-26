@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        23%{?extraversion:.%{extraversion}}%{?dist}
+Release:        24%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -78,6 +78,8 @@ Patch35:        dnsmasq-2.87-CVE-2022-0934.patch
 Patch36:        dnsmasq-2.81-option6-ntp-server-suboption.patch
 # https://thekelleys.org.uk/gitweb/?p=dnsmasq.git;h=3052ce208acf602f0163166dcefb7330d537cedb
 Patch37:        dnsmasq-2.81-linux-SIOCGSTAMP.patch
+# Downstream only patch; fixes Patch34 change
+Patch38:        dnsmasq-2.79-server-domain-fixup.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -148,6 +150,7 @@ server's leases.
 %patch35 -p1 -b .CVE-2022-0934
 %patch36 -p1 -b .rh2049691
 %patch37 -p1 -b .SIOCGSTAMP
+%patch38 -p1 -b .rh2120357
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -247,6 +250,9 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Mon Aug 22 2022 Petr Menšík <pemensik@redhat.com> - 2.79-24
+- Prevent endless loop in forward_query (#2120357)
+
 * Thu May 12 2022 Petr Menšík <pemensik@redhat.com> - 2.79-23
 - Add IPv6 ntp-server suboptions support (#2049691)
 
