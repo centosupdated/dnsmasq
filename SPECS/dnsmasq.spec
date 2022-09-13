@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        21%{?extraversion:.%{extraversion}}%{?dist}
+Release:        21%{?extraversion:.%{extraversion}}%{?dist}.1
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -73,6 +73,8 @@ Patch33:        dnsmasq-2.86-dhcpv6-client-arch.patch
 # Similar functionality is implemented since 2.86 in upstream, but introduced
 # several regressions. This implements just limited change in different way.
 Patch34:        dnsmasq-2.79-server-domain-rh1919894.patch
+# Downstream only patch; fixes Patch34 change
+Patch35:        dnsmasq-2.79-server-domain-fixup.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -140,6 +142,7 @@ server's leases.
 %patch32 -p1 -b .rh1998448
 %patch33 -p1 -b .dhcpv6-client-arch
 %patch34 -p1 -b .rh1919894
+%patch35 -p1 -b .rh2120357
 
 # use /var/lib/dnsmasq instead of /var/lib/misc
 for file in dnsmasq.conf.example man/dnsmasq.8 man/es/dnsmasq.8 src/config.h; do
@@ -239,6 +242,9 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Mon Aug 22 2022 Petr Menšík <pemensik@redhat.com> - 2.79-21.1
+- Prevent endless loop in forward_query (#2120357)
+
 * Thu Jan 27 2022 Petr Menšík <pemensik@redhat.com> - 2.79-21
 - Send queries only to best domain-specific server (#1919894)
 
