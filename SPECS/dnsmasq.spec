@@ -20,7 +20,7 @@
 
 Name:           dnsmasq
 Version:        2.85
-Release:        4%{?extraversion:.%{extraversion}}%{?dist}
+Release:        6%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -47,7 +47,10 @@ Patch4:        dnsmasq-2.79-server-domain-rh1919894.patch
 # https://lists.thekelleys.org.uk/pipermail/dnsmasq-discuss/2021q3/015640.html
 Patch5:         dnsmasq-2.86-alternative-lease.patch
 Patch6:         dnsmasq-2.86-dhcpv6-client-arch.patch
+# http://thekelleys.org.uk/gitweb/?p=dnsmasq.git;a=commit;h=03345ecefeb0d82e3c3a4c28f27c3554f0611b39
 Patch7:         dnsmasq-2.87-CVE-2022-0934.patch
+# Downstream only patch; fixes Patch4 change
+Patch8:         dnsmasq-2.79-server-domain-fixup.patch
 
 # This is workaround to nettle bug #1549190
 # https://bugzilla.redhat.com/show_bug.cgi?id=1549190
@@ -191,6 +194,12 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/%{name}.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
+* Thu Jan 26 2023 Petr Menšík <pemensik@redhat.com> - 2.85-6
+- Use upstream change for CVE-2022-0934 (#2126586)
+
+* Mon Aug 22 2022 Petr Menšík <pemensik@redhat.com> - 2.85-5
+- Prevent endless loop in forward_query (#2120711)
+
 * Fri Mar 25 2022 Petr Menšík <pemensik@redhat.com> - 2.85-4
 - Prevent use after free in dhcp6_no_relay (CVE-2022-0934)
 
