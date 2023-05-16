@@ -13,7 +13,7 @@
 
 Name:           dnsmasq
 Version:        2.79
-Release:        24%{?extraversion:.%{extraversion}}%{?dist}.1
+Release:        26%{?extraversion:.%{extraversion}}%{?dist}
 Summary:        A lightweight DHCP/caching DNS server
 
 License:        GPLv2 or GPLv3
@@ -254,8 +254,10 @@ install -Dpm 644 %{SOURCE2} %{buildroot}%{_sysusersdir}/dnsmasq.conf
 %{_mandir}/man1/dhcp_*
 
 %changelog
-* Wed Feb 15 2023 Petr Menšík <pemensik@redhat.com> - 2.79-24.1
+* Wed Feb 15 2023 Petr Menšík <pemensik@redhat.com> - 2.79-26
 - Avoid DHCPv6 relayed replies with Client Link-Layer Address (#2169355)
+
+* Thu Jan 26 2023 Petr Menšík <pemensik@redhat.com> - 2.79-25
 - Use upstream change for CVE-2022-0934 (#2164859)
 
 * Mon Aug 22 2022 Petr Menšík <pemensik@redhat.com> - 2.79-24
